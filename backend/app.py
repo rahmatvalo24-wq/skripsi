@@ -92,25 +92,41 @@ def softmax(x: np.ndarray) -> np.ndarray:
 def _load_session():
     if ONNX_PATH.exists():
         print(f"[API] Loading ONNX model: {ONNX_PATH}")
-        sess_opts = ort.SessionOptions()
-        # Kalau ada folder weights (split external data), beritahu ORT
-        if WEIGHTS_DIR.exists():
-            sess_opts.add_session_config_entry(
-                "session.load_model_format", "ONNX"
+        try:
+            sess_opts = ort.SessionOptions()
+            # Kalau ada folder weights (split external data), beritahu ORT
+            if WEIGHTS_DIR.exists():
+                sess_opts.add_session_config_entry(
+                    "session.load_model_format", "ONNX"
+                )
+            sess = ort.InferenceSession(
+                str(ONNX_PATH),
+                sess_options=sess_opts,
+                providers=["CPUExecutionProvider"],
             )
-        sess = ort.InferenceSession(
-            str(ONNX_PATH),
-            sess_options=sess_opts,
-            providers=["CPUExecutionProvider"],
-        )
-        print("[API] ✓ ONNX model loaded")
-        return sess, CLASS_NAMES, True
+            print("[API] ✓ ONNX model loaded")
+            return sess, CLASS_NAMES, True
+        except ort.capi.onnxruntime_pybind11_state.InvalidProtobuf as e:
+            print(
+                f"[API] ✗ Failed to load ONNX model at {ONNX_PATH}: "
+                f"invalid/corrupt protobuf — {e}"
+            )
+            return None, CLASS_NAMES, False
+        except Exception as e:
+            print(f"[API] ✗ Failed to load ONNX model at {ONNX_PATH}: {e}")
+            return None, CLASS_NAMES, False
     else:
         print("[API] ⚠  best_model.onnx not found — model tidak tersedia")
         return None, CLASS_NAMES, False
 
 
-ort_session, CLASS_NAMES_LOADED, MODEL_IS_TRAINED = _load_session()
+try:
+    ort_session, CLASS_NAMES_LOADED, MODEL_IS_TRAINED = _load_session()
+except Exception as e:
+    print(f"[API] ✗ Unexpected error while loading model: {e}")
+    ort_session = None
+    CLASS_NAMES_LOADED = CLASS_NAMES
+    MODEL_IS_TRAINED = False
 
 
 def get_class_name(idx: int) -> str:
