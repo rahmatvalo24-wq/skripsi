@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Katalog Ras Kucing — Cat Breed Classifier</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="breeds.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ── Navbar ── -->
+<nav class="breeds-nav">
+  <a href="index.html" class="breeds-nav-logo">
+    <span>🐱</span> Cat Breed Classifier
+  </a>
+  <div class="breeds-nav-links">
+    <a href="index.html" class="bnl active">🏠 Beranda</a>
+    <a href="breeds.html" class="bnl">🔍 Kenali Si Kucing</a>
+  </div>
+  <div class="breeds-nav-auth" id="navAuth"><!-- diisi JS --></div>
+</nav>
+
+<!-- ── Hero ── -->
+<div class="breeds-hero">
+  <h1>Katalog Ras Kucing</h1>
+  <p>Kenali 10 ras kucing yang didukung sistem, lengkap dengan foto,
+     informasi umum, panduan perawatan, dan rekomendasi makanan.</p>
+  <div class="breeds-hero-note" id="heroNote" style="display:none;">
+    <span>🔒</span>
+    Detail perawatan &amp; makanan hanya tersedia untuk pengguna yang sudah
+    <a href="login.html">masuk</a>. Info ras dapat dilihat tanpa login.
+  </div>
+  <div class="hero-stats">
+    <div class="hero-stat"><strong>10</strong> Ras Kucing</div>
+    <div class="hero-stat">Panduan Perawatan</div>
+    <div class="hero-stat">Rekomendasi Makanan</div>
+  </div>
+</div>
+
+<!-- ── Filter ── -->
+<div class="breeds-filter-bar">
+  <input type="text" id="searchInput" class="breeds-search" placeholder="🔍  Cari ras kucing..."/>
+  <div class="breeds-filter-chips">
+    <button class="chip active" onclick="filterBreeds('all',this)">Semua</button>
+    <button class="chip" onclick="filterBreeds('long',this)">Bulu Panjang</button>
+    <button class="chip" onclick="filterBreeds('short',this)">Bulu Pendek</button>
+    <button class="chip" onclick="filterBreeds('active',this)">Aktif</button>
+    <button class="chip" onclick="filterBreeds('calm',this)">Tenang</button>
+  </div>
+</div>
+
+<!-- ── Catalog Grid ── -->
+<div class="breeds-container">
+  <div id="breedsCount" class="breeds-count"></div>
+  <div class="breeds-catalog" id="breedsCatalog"><!-- diisi JS --></div>
+</div>
+
+<!-- ── Modal ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-img-wrap">
+      <div class="modal-breed-img" id="modalImg"></div>
+    </div>
+    <div class="modal-body">
+      <h2 class="modal-title"  id="modalTitle"></h2>
+      <p  class="modal-origin" id="modalOrigin"></p>
+      <div class="modal-tabs">
+        <button class="mtab active" onclick="switchTab('info',this)">ℹ️ Info</button>
+        <button class="mtab" onclick="switchTab('care',this)" id="tabCare">🧼 Perawatan</button>
+        <button class="mtab" onclick="switchTab('food',this)" id="tabFood">🍽️ Makanan</button>
+      </div>
+      <div class="mtab-panel active" id="panel-info">
+        <div class="modal-row"><span class="modal-lbl">📝 Deskripsi</span><span id="mDesc"></span></div>
+        <div class="modal-row"><span class="modal-lbl">✨ Karakteristik</span><span id="mChar"></span></div>
+        <div class="modal-row"><span class="modal-lbl">⏳ Umur</span><span id="mLife"></span></div>
+        <div class="modal-row"><span class="modal-lbl">⚖️ Berat</span><span id="mWeight"></span></div>
+        <div class="modal-row"><span class="modal-lbl">❤️ Temperamen</span><span id="mTemp"></span></div>
+      </div>
+      <div class="mtab-panel" id="panel-care">
+        <div class="lock-banner" id="careLock" style="display:none;">
+          <span>🔒</span>
+          <p>Login untuk melihat panduan perawatan lengkap.</p>
+          <a href="login.html" class="lock-btn">Masuk Sekarang</a>
+        </div>
+        <div id="careContent">
+          <div class="care-row"><span class="care-ico">🧼</span><div><strong>Grooming</strong><p id="mGroom"></p></div></div>
+          <div class="care-row"><span class="care-ico">🏃</span><div><strong>Olahraga</strong><p id="mExer"></p></div></div>
+          <div class="care-row"><span class="care-ico">💊</span><div><strong>Kesehatan</strong><p id="mHealth"></p></div></div>
+          <div class="care-row"><span class="care-ico">⭐</span><div><strong>Tips Khusus</strong><p id="mSpecial"></p></div></div>
+        </div>
+      </div>
+      <div class="mtab-panel" id="panel-food">
+        <div class="lock-banner" id="foodLock" style="display:none;">
+          <span>🔒</span>
+          <p>Login untuk melihat rekomendasi makanan lengkap.</p>
+          <a href="login.html" class="lock-btn">Masuk Sekarang</a>
+        </div>
+        <div id="foodContent">
+          <div class="food-main"  id="mFoodMain"></div>
+          <div class="food-grid"  id="mFoodGrid"></div>
+          <div class="food-avoid" id="mFoodAvoid"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="particles.js"></script>
+<script src="breeds.js"></script>
+</body>
+</html>

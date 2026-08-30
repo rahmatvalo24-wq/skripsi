@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Riwayat Klasifikasi — Admin</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet"/>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    :root{
+      --bg:#0c0c18;--sidebar:#0f0f22;--card:rgba(255,255,255,.055);
+      --border:rgba(255,255,255,.09);--primary:#7c6ff7;--primary-dark:#5b52e0;
+      --amber:#f59e0b;--amber-dark:#d97706;--text:#f0f0ff;--muted:#9a97b8;
+      --success:#34d399;--danger:#f87171;--warning:#fbbf24;
+      --radius:14px;--tr:all .25s cubic-bezier(.4,0,.2,1);
+    }
+    html{scroll-behavior:smooth;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);
+         min-height:100vh;display:flex;overflow-x:hidden;}
+
+    /* ── Sidebar ── */
+    .sidebar{
+      width:240px;min-height:100vh;background:var(--sidebar);
+      border-right:1px solid var(--border);display:flex;flex-direction:column;
+      position:fixed;top:0;left:0;z-index:200;
+    }
+    .sidebar-logo{
+      display:flex;align-items:center;gap:10px;padding:22px 20px 18px;
+      border-bottom:1px solid var(--border);
+    }
+    .sidebar-logo-icon{font-size:1.6rem;}
+    .sidebar-logo-text{font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;color:var(--text);line-height:1.2;}
+    .sidebar-logo-badge{
+      display:inline-block;background:linear-gradient(135deg,var(--amber),var(--amber-dark));
+      color:#fff;font-size:.6rem;font-weight:700;padding:1px 7px;border-radius:20px;
+      letter-spacing:.06em;margin-top:2px;
+    }
+    .sidebar-nav{flex:1;padding:16px 12px;display:flex;flex-direction:column;gap:4px;}
+    .sidebar-section{font-size:.68rem;font-weight:700;color:var(--muted);letter-spacing:.1em;
+      text-transform:uppercase;padding:10px 10px 6px;margin-top:8px;}
+    .sidebar-link{
+      display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;
+      color:var(--muted);text-decoration:none;font-size:.85rem;font-weight:500;
+      transition:var(--tr);
+    }
+    .sidebar-link:hover{background:rgba(255,255,255,.06);color:var(--text);}
+    .sidebar-link.active{background:rgba(124,111,247,.15);color:var(--primary);font-weight:700;}
+    .sl-icon{font-size:1.1rem;flex-shrink:0;}
+    .sl-badge{margin-left:auto;background:var(--primary);color:#fff;font-size:.65rem;
+      font-weight:700;padding:2px 7px;border-radius:20px;min-width:20px;text-align:center;}
+    .sidebar-footer{padding:14px 12px;border-top:1px solid var(--border);}
+    .sidebar-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;
+      background:rgba(245,158,11,.06);border:1px solid rgba(245,158,11,.15);}
+    .sidebar-avatar{width:34px;height:34px;border-radius:50%;
+      background:linear-gradient(135deg,var(--amber),var(--amber-dark));
+      display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700;color:#fff;flex-shrink:0;}
+    .sidebar-name{font-size:.82rem;font-weight:600;color:var(--text);
+      max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+    .sidebar-role{font-size:.7rem;color:var(--amber);}
+
+    /* ── Main ── */
+    .main{margin-left:240px;flex:1;min-height:100vh;display:flex;flex-direction:column;}
+
+    /* ── Topbar ── */
+    .topbar{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:14px 28px;background:rgba(12,12,24,.85);border-bottom:1px solid var(--border);
+      backdrop-filter:blur(20px);position:sticky;top:0;z-index:100;gap:12px;
+    }
+    .topbar-title{font-family:'Poppins',sans-serif;font-size:1.1rem;font-weight:700;color:var(--text);}
+    .topbar-right{display:flex;align-items:center;gap:10px;}
+    .topbar-btn{
+      padding:7px 16px;border-radius:50px;font-family:inherit;font-size:.82rem;font-weight:600;
+      cursor:pointer;text-decoration:none;transition:var(--tr);border:1px solid var(--border);
+      background:rgba(255,255,255,.06);color:var(--muted);
+    }
+    .topbar-btn:hover{background:rgba(255,255,255,.1);color:var(--text);}
+    .topbar-btn.danger{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.25);color:#f87171;}
+    .topbar-btn.danger:hover{background:rgba(248,113,113,.2);}
+
+    /* ── Content ── */
+    .content{padding:28px;flex:1;}
+    .page-header{margin-bottom:24px;}
+    .page-header h1{font-family:'Poppins',sans-serif;font-size:1.6rem;font-weight:800;color:var(--text);margin-bottom:4px;}
+    .page-header p{font-size:.88rem;color:var(--muted);}
+
+    /* ── Stats ── */
+    .stats-row{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:24px;}
+    .stat-pill{
+      flex:1;min-width:130px;background:var(--card);border:1px solid var(--border);
+      border-radius:12px;padding:16px 18px;text-align:center;
+    }
+    .stat-pill .sv{font-family:'Poppins',sans-serif;font-size:1.7rem;font-weight:900;color:#a89ffc;line-height:1;}
+    .stat-pill .sl{font-size:.76rem;color:var(--muted);margin-top:3px;}
+
+    /* ── Toolbar ── */
+    .toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+    .search-box{
+      flex:1;min-width:220px;padding:10px 18px;
+      background:rgba(255,255,255,.07);border:1px solid var(--border);
+      border-radius:50px;color:var(--text);font-family:inherit;font-size:.88rem;outline:none;transition:var(--tr);
+    }
+    .search-box::placeholder{color:#5f5c7a;}
+    .search-box:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(124,111,247,.18);}
+    .filter-select{
+      padding:10px 16px;background:rgba(255,255,255,.07);border:1px solid var(--border);
+      border-radius:50px;color:var(--text);font-family:inherit;font-size:.85rem;outline:none;cursor:pointer;
+    }
+    .filter-select option{background:#1a1a2e;}
+
+    /* ── Table ── */
+    .table-wrap{
+      background:rgba(255,255,255,.04);border:1px solid var(--border);
+      border-radius:var(--radius);overflow:hidden;overflow-x:auto;
+    }
+    table{width:100%;border-collapse:collapse;min-width:750px;}
+    thead tr{background:rgba(124,111,247,.12);}
+    thead th{
+      padding:13px 16px;text-align:left;font-size:.73rem;font-weight:700;
+      color:#a89ffc;text-transform:uppercase;letter-spacing:.07em;white-space:nowrap;
+    }
+    tbody tr{border-top:1px solid rgba(255,255,255,.05);transition:background .18s;}
+    tbody tr:hover{background:rgba(255,255,255,.04);}
+    tbody td{padding:11px 16px;font-size:.85rem;color:var(--text);vertical-align:middle;}
+    .td-sm{color:var(--muted)!important;font-size:.78rem!important;}
+    .thumb{width:48px;height:48px;border-radius:9px;object-fit:cover;
+      border:1.5px solid var(--border);cursor:pointer;transition:transform .2s;}
+    .thumb:hover{transform:scale(1.1);}
+    .no-img{width:48px;height:48px;border-radius:9px;background:rgba(255,255,255,.06);
+      border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:1.3rem;}
+    .conf-wrap{display:flex;align-items:center;gap:8px;}
+    .conf-bar-bg{flex:1;height:6px;background:rgba(255,255,255,.08);border-radius:99px;min-width:50px;}
+    .conf-bar-fill{height:100%;border-radius:99px;}
+    .conf-pct{font-size:.8rem;font-weight:700;white-space:nowrap;}
+    .text-high{color:#34d399;} .text-med{color:#fbbf24;} .text-low{color:#f87171;}
+    .bar-high{background:linear-gradient(90deg,#34d399,#6ee7b7);}
+    .bar-med{background:linear-gradient(90deg,#fbbf24,#fde68a);}
+    .bar-low{background:linear-gradient(90deg,#f87171,#fca5a5);}
+    .btn-del{
+      padding:5px 13px;border-radius:8px;background:rgba(248,113,113,.1);
+      border:1px solid rgba(248,113,113,.25);color:#f87171;
+      font-family:inherit;font-size:.76rem;font-weight:600;cursor:pointer;transition:var(--tr);
+    }
+    .btn-del:hover{background:rgba(248,113,113,.22);}
+    .empty-row td{text-align:center;padding:56px 20px;color:#5f5c7a;}
+
+    /* ── Pagination ── */
+    .pagination{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:20px;flex-wrap:wrap;}
+    .pg-btn{
+      padding:7px 16px;border-radius:8px;background:rgba(255,255,255,.06);
+      border:1px solid var(--border);color:var(--muted);
+      font-family:inherit;font-size:.82rem;font-weight:600;cursor:pointer;transition:var(--tr);
+    }
+    .pg-btn:hover:not(:disabled){background:rgba(124,111,247,.15);border-color:var(--primary);color:#a89ffc;}
+    .pg-btn.active{background:rgba(124,111,247,.2);border-color:var(--primary);color:var(--text);}
+    .pg-btn:disabled{opacity:.3;cursor:not-allowed;}
+    .pg-info{font-size:.8rem;color:var(--muted);}
+
+    /* ── Alert ── */
+    .page-alert{display:none;padding:12px 18px;border-radius:10px;margin-bottom:16px;font-size:.86rem;font-weight:600;}
+
+    /* ── Modal foto ── */
+    .img-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);
+      backdrop-filter:blur(8px);z-index:999;align-items:center;justify-content:center;padding:20px;}
+    .img-modal.open{display:flex;}
+    .img-modal img{max-width:88vw;max-height:82vh;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.6);}
+    .img-modal-close{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:50%;
+      background:rgba(248,113,113,.2);border:1px solid rgba(248,113,113,.35);color:#fca5a5;
+      font-size:1.1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+
+    /* ── Modal konfirmasi hapus ── */
+    .del-modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.78);
+      backdrop-filter:blur(6px);z-index:999;align-items:center;justify-content:center;padding:16px;}
+    .del-modal.open{display:flex;}
+    .del-box{background:#13132a;border:1px solid rgba(248,113,113,.22);border-radius:22px;
+      width:100%;max-width:400px;padding:34px 28px;text-align:center;}
+    .del-box h3{font-size:1.15rem;font-weight:800;color:var(--text);margin-bottom:8px;}
+    .del-box p{font-size:.88rem;color:var(--muted);margin-bottom:24px;line-height:1.6;}
+    .del-actions{display:flex;gap:10px;justify-content:center;}
+    .btn-cancel{padding:10px 22px;border-radius:50px;background:rgba(255,255,255,.07);
+      border:1px solid var(--border);color:var(--muted);font-family:inherit;font-size:.87rem;font-weight:600;cursor:pointer;}
+    .btn-confirm-del{padding:10px 24px;border-radius:50px;background:linear-gradient(135deg,#ef4444,#dc2626);
+      border:none;color:#fff;font-family:inherit;font-size:.87rem;font-weight:700;cursor:pointer;}
+
+    @media(max-width:900px){
+      .sidebar{transform:translateX(-100%);}
+      .main{margin-left:0;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <span class="sidebar-logo-icon">🐱</span>
+    <div>
+      <div class="sidebar-logo-text">Cat Breed<br>Classifier</div>
+      <span class="sidebar-logo-badge">ADMIN</span>
+    </div>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="sidebar-section">Menu Utama</div>
+    <a href="admin.html" class="sidebar-link">
+      <span class="sl-icon">📊</span> Dashboard
+    </a>
+    <a href="admin_history.html" class="sidebar-link active">
+      <span class="sl-icon">🗂️</span> Riwayat Klasifikasi
+      <span class="sl-badge" id="sideCount">—</span>
+    </a>
+    <div class="sidebar-section">Aplikasi</div>
+    <a href="index.html" class="sidebar-link">
+      <span class="sl-icon">🏠</span> Beranda (Katalog)
+    </a>
+    <a href="breeds.html" class="sidebar-link">
+      <span class="sl-icon">🔍</span> Kenali Si Kucing
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="sidebar-user">
+      <div class="sidebar-avatar" id="sideAvatar"></div>
+      <div>
+        <div class="sidebar-name" id="sideName">—</div>
+        <div class="sidebar-role">Administrator</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main ── -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title">Riwayat Klasifikasi</div>
+    <div class="topbar-right">
+      <a href="admin.html" class="topbar-btn">← Dashboard</a>
+      <a href="index.html" class="topbar-btn">Lihat Situs</a>
+      <button class="topbar-btn danger" onclick="adminLogout()">Keluar</button>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="page-header">
+      <h1>Riwayat Klasifikasi</h1>
+      <p>Seluruh hasil identifikasi ras kucing yang dilakukan oleh pengguna terdaftar.</p>
+    </div>
+
+    <div id="pageAlert" class="page-alert"></div>
+
+    <!-- Stats -->
+    <div class="stats-row">
+      <div class="stat-pill"><div class="sv" id="statTotal">—</div><div class="sl">Total Prediksi</div></div>
+      <div class="stat-pill"><div class="sv" id="statUsers">—</div><div class="sl">Pengguna Aktif</div></div>
+      <div class="stat-pill"><div class="sv" id="statHighConf">—</div><div class="sl">Confidence Tinggi</div></div>
+      <div class="stat-pill"><div class="sv" id="statTopBreed">—</div><div class="sl">Ras Terpopuler</div></div>
+    </div>
+
+    <!-- Toolbar -->
+    <div class="toolbar">
+      <input id="searchBox" type="text" class="search-box" placeholder="Cari nama, username, atau hasil ras..."/>
+      <select id="filterBreed" class="filter-select" onchange="applyFilter()">
+        <option value="">Semua Ras</option>
+        <option>Bengal</option><option>British Shorthair</option>
+        <option>Domestic Long Hair</option><option>Domestic Short Hair</option>
+        <option>Maine Coon</option><option>Persian</option>
+        <option>Scottish Fold</option><option>Siamese</option>
+        <option>Sphynx</option><option>Turkish Angora</option>
+      </select>
+    </div>
+
+    <!-- Table -->
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Foto</th><th>Nama Pengguna</th><th>Username</th>
+            <th>Hasil Ras</th><th>Confidence</th><th>Waktu</th><th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="historyBody">
+          <tr class="empty-row"><td colspan="8">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pagination" id="pagination"></div>
+  </div>
+</div>
+
+<!-- Modal foto -->
+<div class="img-modal" id="imgModal" onclick="closeImgModal()">
+  <button class="img-modal-close" onclick="closeImgModal()">✕</button>
+  <img id="imgModalSrc" src="" alt="Foto prediksi"/>
+</div>
+
+<!-- Modal hapus -->
+<div class="del-modal" id="delModal">
+  <div class="del-box">
+    <div style="font-size:2.8rem;margin-bottom:12px">🗑️</div>
+    <h3>Hapus Riwayat?</h3>
+    <p>Data ini akan dihapus permanen dan tidak dapat dikembalikan.</p>
+    <div class="del-actions">
+      <button class="btn-cancel" onclick="closeDelete()">Batal</button>
+      <button class="btn-confirm-del" id="confirmDelBtn" onclick="confirmDelete()">Ya, Hapus</button>
+    </div>
+  </div>
+</div>
+
+<script src="particles.js"></script>
+<script>
+const API = 'https://cat-breed-classifier-api.onrender.com';
+let currentPage = 1;
+const LIMIT = 20;
+let searchTimer = null;
+let deletePendingId = null;
+
+function getToken() { return localStorage.getItem('auth_token'); }
+function getUser()  { try { return JSON.parse(localStorage.getItem('auth_user')); } catch { return null; } }
+
+document.addEventListener('DOMContentLoaded', () => {
+  const user = getUser();
+  if (!user) { window.location.replace('login.html'); return; }
+  if ((user.role || 'user') !== 'admin') {
+    alert('Akses ditolak.'); window.location.replace('index.html'); return;
+  }
+  const init = user.nama_lengkap.trim().split(/\s+/).slice(0,2).map(w=>w[0].toUpperCase()).join('');
+  document.getElementById('sideAvatar').textContent = init;
+  document.getElementById('sideName').textContent   = user.nama_lengkap;
+
+  document.getElementById('searchBox').addEventListener('input', function() {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => { currentPage = 1; loadHistory(); }, 380);
+  });
+  document.addEventListener('keydown', e => { if (e.key==='Escape'){ closeImgModal(); closeDelete(); } });
+
+  loadHistory();
+  loadStats();
+});
+
+async function loadStats() {
+  try {
+    const r = await fetch(`${API}/auth/admin/history?limit=50&page=1`, { headers:{'X-Auth-Token':getToken()} });
+    const d = await r.json();
+    if (!d.success) return;
+    document.getElementById('statTotal').textContent = d.total;
+    document.getElementById('sideCount').textContent = d.total;
+    let all = d.history;
+    if (d.total > 50) {
+      const pages = Math.ceil(Math.min(d.total, 200) / 50);
+      for (let p = 2; p <= pages; p++) {
+        const r2 = await fetch(`${API}/auth/admin/history?limit=50&page=${p}`, { headers:{'X-Auth-Token':getToken()} });
+        const d2 = await r2.json();
+        if (d2.success) all = all.concat(d2.history);
+      }
+    }
+    const users  = new Set(all.map(h => h.username));
+    const highC  = all.filter(h => h.confidence >= 0.7).length;
+    const breeds = {};
+    all.forEach(h => { breeds[h.result] = (breeds[h.result]||0)+1; });
+    const top = Object.entries(breeds).sort((a,b)=>b[1]-a[1])[0];
+    document.getElementById('statUsers').textContent    = users.size;
+    document.getElementById('statHighConf').textContent = highC;
+    document.getElementById('statTopBreed').textContent = top ? top[0].split(' ')[0] : '—';
+  } catch {}
+}
+
+async function loadHistory() {
+  const q     = document.getElementById('searchBox').value.trim();
+  const breed = document.getElementById('filterBreed').value;
+  const s     = breed ? (q ? `${q} ${breed}` : breed) : q;
+  const url   = `${API}/auth/admin/history?page=${currentPage}&limit=${LIMIT}` + (s ? `&q=${encodeURIComponent(s)}` : '');
+  try {
+    const r = await fetch(url, { headers:{'X-Auth-Token':getToken()} });
+    if (r.status===401) { window.location.replace('login.html'); return; }
+    if (r.status===403) { window.location.replace('index.html'); return; }
+    const d = await r.json();
+    if (!d.success) { showAlert(d.error||'Gagal memuat.','error'); return; }
+    renderTable(d.history);
+    renderPagination(d.total, d.page, d.limit);
+  } catch { showAlert('Tidak dapat terhubung ke server.','error'); }
+}
+
+function renderTable(rows) {
+  const tbody = document.getElementById('historyBody');
+  if (!rows.length) { tbody.innerHTML=`<tr class="empty-row"><td colspan="8">Tidak ada data ditemukan.</td></tr>`; return; }
+  tbody.innerHTML = rows.map((h,i) => {
+    const no  = (currentPage-1)*LIMIT+i+1;
+    const pct = (h.confidence*100).toFixed(1);
+    const cls = h.confidence>=0.7?'high':h.confidence>=0.4?'med':'low';
+    const img = h.image_b64
+      ? `<img class="thumb" src="data:image/jpeg;base64,${h.image_b64}" onclick="openImgModal('${h.image_b64}')" title="Klik perbesar"/>`
+      : `<div class="no-img">🐱</div>`;
+    return `<tr>
+      <td class="td-sm">${no}</td>
+      <td>${img}</td>
+      <td><strong>${esc(h.nama_lengkap)}</strong></td>
+      <td class="td-sm">@${esc(h.username)}</td>
+      <td><strong>${esc(h.result)}</strong></td>
+      <td>
+        <div class="conf-wrap">
+          <div class="conf-bar-bg"><div class="conf-bar-fill bar-${cls}" style="width:${pct}%"></div></div>
+          <span class="conf-pct text-${cls}">${pct}%</span>
+        </div>
+      </td>
+      <td class="td-sm">${formatDate(h.created_at)}</td>
+      <td><button class="btn-del" onclick="openDelete(${h.id})">Hapus</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function renderPagination(total, page, limit) {
+  const pages = Math.ceil(total/limit);
+  const pg = document.getElementById('pagination');
+  if (pages<=1) { pg.innerHTML=''; return; }
+  const start = Math.max(1,page-2), end = Math.min(pages,start+4);
+  let html = `<button class="pg-btn" onclick="goPage(${page-1})" ${page===1?'disabled':''}>← Prev</button>`;
+  for (let p=start;p<=end;p++) html+=`<button class="pg-btn ${p===page?'active':''}" onclick="goPage(${p})">${p}</button>`;
+  html += `<button class="pg-btn" onclick="goPage(${page+1})" ${page===pages?'disabled':''}>Next →</button>`;
+  html += `<span class="pg-info">${total.toLocaleString('id-ID')} total</span>`;
+  pg.innerHTML = html;
+}
+function goPage(p) { currentPage=p; loadHistory(); window.scrollTo({top:0,behavior:'smooth'}); }
+function applyFilter() { currentPage=1; loadHistory(); }
+
+function openDelete(id) {
+  deletePendingId = id;
+  document.getElementById('delModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDelete() {
+  deletePendingId = null;
+  document.getElementById('delModal').classList.remove('open');
+  document.body.style.overflow = '';
+}
+async function confirmDelete() {
+  if (!deletePendingId) return;
+  const btn = document.getElementById('confirmDelBtn');
+  btn.textContent='Menghapus...'; btn.disabled=true;
+  try {
+    const r = await fetch(`${API}/auth/admin/history/${deletePendingId}`,{method:'DELETE',headers:{'X-Auth-Token':getToken()}});
+    const d = await r.json();
+    if (d.success) { closeDelete(); showAlert(d.message,'success'); loadHistory(); loadStats(); }
+    else { showAlert(d.error||'Gagal menghapus.','error'); closeDelete(); }
+  } catch { showAlert('Tidak dapat terhubung.','error'); closeDelete(); }
+  finally { btn.textContent='Ya, Hapus'; btn.disabled=false; }
+}
+
+function openImgModal(b64) {
+  document.getElementById('imgModalSrc').src=`data:image/jpeg;base64,${b64}`;
+  document.getElementById('imgModal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeImgModal() {
+  document.getElementById('imgModal').classList.remove('open');
+  document.body.style.overflow='';
+}
+
+function formatDate(str) {
+  if (!str) return '—';
+  const d = new Date(str.replace(' ','T'));
+  return d.toLocaleDateString('id-ID',{day:'2-digit',month:'short',year:'numeric'})+
+         ' '+d.toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+}
+function esc(s) { return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function showAlert(msg,type='success') {
+  const el = document.getElementById('pageAlert');
+  el.textContent = msg;
+  el.style.cssText=`display:block;padding:12px 18px;border-radius:10px;margin-bottom:16px;font-size:.86rem;font-weight:600;`+
+    (type==='success'?'background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.3);color:#34d399;'
+    :'background:rgba(248,113,113,.12);border:1px solid rgba(248,113,113,.3);color:#f87171;');
+  setTimeout(()=>{ el.style.display='none'; },4000);
+}
+async function adminLogout() {
+  const token=getToken();
+  if(token){try{await fetch(API+'/auth/logout',{method:'POST',headers:{'X-Auth-Token':token}});}catch{}}
+  localStorage.removeItem('auth_token'); localStorage.removeItem('auth_user');
+  window.location.replace('login.html');
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+*.egg-info/
+*.egg
+
+# ── Virtual Environment ───────────────────────────────────────────────────────
+venv/
+venv312/
+env/
+ENV/
+.venv/
+
+# ── Dataset (terlalu besar untuk GitHub) ─────────────────────────────────────
+backend/dataset/
+
+# ── Model checkpoints (hanya best_model.onnx yang dibawa ke repo) ────────────
+backend/training/checkpoints/*.pth
+# best_model.onnx → TIDAK di-ignore, ikut ke repo via Git LFS
+
+# ── Training artifacts ────────────────────────────────────────────────────────
+backend/training/data/
+backend/training/plots/
+
+# ── SQLite DB (dibuat ulang saat startup) ─────────────────────────────────────
+backend/users.db
+
+# ── Test & script files (bukan bagian aplikasi) ───────────────────────────────
+test_images/
+frontend/test_images/
+images/
+visuals_skripsi/
+static/
+
+# ── Script utilities root (untuk keperluan skripsi, bukan app) ───────────────
+build_aug_demo_table.py
+build_dataset_tables.py
+build_dataset_tables2.py
+build_word_table.py
+cek_training.py
+complete_test_images.py
+count_dataset.py
+download_missing.py
+download_test_imgs.py
+generate_confusion_matrix.py
+generate_roc_auc.py
+generate_sc.py
+generate_sc_gabung.py
+generate_sourcecode_img.py
+generate_testing_table.py
+generate_testing_table2.py
+generate_testing_table3.py
+generate_visuals.py
+gen_dsh_aug.py
+plot_waktu_training.py
+run_training.py
+
+# ── Dokumen skripsi (bukan bagian deployment) ─────────────────────────────────
+*.drawio
+DATA_SKRIPSI_BAB4.md
+CARA_MENJALANKAN.txt
+WAKTU_TRAINING.txt
+lampiran_kode_word.html
+sourcecode_deteksi.html
+tabel_dataset_asli.html
+tabel_dataset_augmentasi.html
+tabel_pengujian_word.html
+tabel_waktu_training_word.html
+testing_table.html
+testing_table_results.json
+
+# ── IDE & OS ──────────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# ── Deployment files tidak terpakai ──────────────────────────────────────────
+Dockerfile
+
+# ── Logs ──────────────────────────────────────────────────────────────────────
+*.log

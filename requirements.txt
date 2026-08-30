@@ -1,0 +1,21 @@
+# ================================================================
+#  Requirements — Cat Breed Classifier (Railway / CPU)
+#  Python 3.13 compatible
+# ================================================================
+
+# Web API
+Flask==3.0.3
+flask-cors==4.0.1
+gunicorn==22.0.0
+
+# Inferensi model ONNX (CPU-only, support Python 3.13)
+onnxruntime==1.29.0
+
+# Image Processing
+Pillow==11.0.0
+
+# Data
+numpy==1.26.4
+
+# Utilities
+PyYAML==6.0.2

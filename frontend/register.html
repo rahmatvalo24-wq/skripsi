@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Daftar — Cat Breed Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+
+  <div class="brand">
+    <span class="brand-icon">🐱</span>
+    <h1>Cat Breed Classifier</h1>
+    <p>Buat akun untuk mulai menggunakan aplikasi</p>
+  </div>
+
+  <div class="auth-card">
+    <h2>Buat Akun Baru ✨</h2>
+    <p class="subtitle">Sudah punya akun? <a href="login.html">Masuk di sini</a></p>
+
+    <div class="alert" id="alert"></div>
+
+    <form id="registerForm" novalidate autocomplete="off">
+
+      <!-- Nama + Username -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="nama_lengkap">Nama Lengkap <span class="req">*</span></label>
+          <input type="text" id="nama_lengkap" placeholder="Nama lengkap Anda" autocomplete="name" />
+          <div class="field-err" id="err-nama_lengkap"></div>
+        </div>
+        <div class="form-group">
+          <label for="username">Username <span class="req">*</span></label>
+          <input type="text" id="username" placeholder="a–z, 0–9, _" maxlength="30" autocomplete="username" />
+          <div class="field-err" id="err-username"></div>
+        </div>
+      </div>
+
+      <!-- Email -->
+      <div class="form-group">
+        <label for="email">Email <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="contoh@email.com" autocomplete="email" />
+        <div class="field-err" id="err-email"></div>
+      </div>
+
+      <!-- Tgl Lahir + Jenis Kelamin -->
+      <div class="form-row">
+        <div class="form-group">
+          <label for="tanggal_lahir">Tanggal Lahir <span class="req">*</span></label>
+          <input type="date" id="tanggal_lahir" max="" />
+          <div class="field-err" id="err-tanggal_lahir"></div>
+        </div>
+        <div class="form-group">
+          <label for="jenis_kelamin">Jenis Kelamin <span class="req">*</span></label>
+          <select id="jenis_kelamin">
+            <option value="" disabled selected>Pilih...</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+          <div class="field-err" id="err-jenis_kelamin"></div>
+        </div>
+      </div>
+
+      <!-- Password -->
+      <div class="form-group">
+        <label for="password">Password <span class="req">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="password" placeholder="Minimal 6 karakter" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" onclick="togglePw('password',this)">👁️</button>
+        </div>
+        <div class="pw-strength"><div class="pw-strength-fill" id="pwFill"></div></div>
+        <div class="pw-strength-label" id="pwLabel"></div>
+        <div class="field-err" id="err-password"></div>
+      </div>
+
+      <!-- Konfirmasi -->
+      <div class="form-group">
+        <label for="confirm_password">Konfirmasi Password <span class="req">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="confirm_password" placeholder="Ulangi password" autocomplete="new-password" />
+          <button type="button" class="pw-toggle" onclick="togglePw('confirm_password',this)">👁️</button>
+        </div>
+        <div class="field-err" id="err-confirm_password"></div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnRegister">
+        <span class="btn-label">Buat Akun</span>
+        <span class="btn-spinner" id="spinner"></span>
+      </button>
+
+    </form>
+  </div>
+
+  <div class="back-home"><a href="index.html">← Kembali ke halaman utama</a></div>
+
+  <script src="particles.js"></script>
+  <script>
+    const API = 'https://cat-breed-classifier-api.onrender.com';
+    document.getElementById('tanggal_lahir').max = new Date().toISOString().split('T')[0];
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁️';
+    }
+
+    /* Password strength */
+    document.getElementById('password').addEventListener('input', function () {
+      const v = this.value;
+      let s = 0;
+      if (v.length >= 6)  s++;
+      if (v.length >= 10) s++;
+      if (/[A-Z]/.test(v) && /[a-z]/.test(v)) s++;
+      if (/\d/.test(v))   s++;
+      if (/[^a-zA-Z0-9]/.test(v)) s++;
+      const map = [
+        { w:'0%',   bg:'transparent',  lbl:'' },
+        { w:'25%',  bg:'#f87171',      lbl:'🔴 Sangat lemah' },
+        { w:'50%',  bg:'#fbbf24',      lbl:'🟡 Lemah' },
+        { w:'75%',  bg:'#60a5fa',      lbl:'🔵 Cukup' },
+        { w:'90%',  bg:'#34d399',      lbl:'🟢 Kuat' },
+        { w:'100%', bg:'#059669',      lbl:'🟢 Sangat kuat' },
+      ];
+      const c = map[Math.min(s, 5)];
+      const fill = document.getElementById('pwFill');
+      fill.style.width      = c.w;
+      fill.style.background = c.bg;
+      document.getElementById('pwLabel').textContent = c.lbl;
+    });
+
+    function showAlert(msg, type = 'error') {
+      const el = document.getElementById('alert');
+      el.innerHTML = msg;
+      el.className = 'alert ' + type;
+      el.style.display = 'block';
+      el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function setErr(id, msg) {
+      const inp = document.getElementById(id);
+      const err = document.getElementById('err-' + id);
+      if (!inp || !err) return;
+      inp.classList.toggle('error', !!msg);
+      err.textContent   = msg || '';
+      err.style.display = msg ? 'block' : 'none';
+    }
+
+    const FIELDS = ['nama_lengkap','username','email','tanggal_lahir','jenis_kelamin','password','confirm_password'];
+
+    function clearAll() {
+      FIELDS.forEach(f => setErr(f, ''));
+      const al = document.getElementById('alert');
+      al.style.display = 'none';
+    }
+
+    function validate(d) {
+      const e = {};
+      if (!d.nama_lengkap.trim()) e.nama_lengkap = 'Nama lengkap wajib diisi.';
+      if (!d.username.trim())     e.username     = 'Username wajib diisi.';
+      else if (!/^[a-zA-Z0-9_]{3,30}$/.test(d.username))
+        e.username = 'Hanya huruf, angka, underscore (3–30 karakter).';
+      if (!d.email.trim())        e.email        = 'Email wajib diisi.';
+      else if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(d.email))
+        e.email = 'Format email tidak valid.';
+      if (!d.tanggal_lahir)       e.tanggal_lahir = 'Tanggal lahir wajib diisi.';
+      if (!d.jenis_kelamin)       e.jenis_kelamin = 'Jenis kelamin wajib dipilih.';
+      if (!d.password)            e.password      = 'Password wajib diisi.';
+      else if (d.password.length < 6) e.password  = 'Password minimal 6 karakter.';
+      if (d.password !== d.confirm_password)
+        e.confirm_password = 'Konfirmasi password tidak cocok.';
+      return e;
+    }
+
+    document.getElementById('registerForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAll();
+
+      const d = {
+        nama_lengkap:     document.getElementById('nama_lengkap').value,
+        username:         document.getElementById('username').value.trim(),
+        email:            document.getElementById('email').value.trim(),
+        tanggal_lahir:    document.getElementById('tanggal_lahir').value,
+        jenis_kelamin:    document.getElementById('jenis_kelamin').value,
+        password:         document.getElementById('password').value,
+        confirm_password: document.getElementById('confirm_password').value,
+      };
+
+      const errors = validate(d);
+      if (Object.keys(errors).length) {
+        Object.entries(errors).forEach(([k, v]) => setErr(k, v));
+        return;
+      }
+
+      const btn     = document.getElementById('btnRegister');
+      const label   = btn.querySelector('.btn-label');
+      const spinner = document.getElementById('spinner');
+      btn.disabled = true;
+      label.style.display   = 'none';
+      spinner.style.display = 'inline-block';
+
+      const { confirm_password, ...payload } = d;
+      let isSuccess = false;
+
+      try {
+        const res  = await fetch(API + '/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          isSuccess = true;
+          showAlert('✅ ' + data.message + ' Mengalihkan ke halaman login...', 'success');
+          document.getElementById('registerForm').reset();
+          document.getElementById('pwFill').style.width = '0%';
+          document.getElementById('pwLabel').textContent = '';
+          btn.disabled = true;
+          setTimeout(() => window.location.replace('login.html'), 1500);
+        } else {
+          showAlert(data.error || 'Pendaftaran gagal. Coba lagi.');
+        }
+      } catch {
+        showAlert('Tidak dapat terhubung ke server. Pastikan backend berjalan.');
+      } finally {
+        if (!isSuccess) {
+          btn.disabled          = false;
+          label.style.display   = 'inline';
+          spinner.style.display = 'none';
+        } else {
+          label.style.display   = 'none';
+          spinner.style.display = 'none';
+        }
+      }
+    });
+  </script>
+
+</body>
+</html>

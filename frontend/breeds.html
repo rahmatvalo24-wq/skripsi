@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Kenali Si Kucing — Cat Breed Classifier</title>
+  <link rel="stylesheet" href="style.css"/>
+  <link rel="stylesheet" href="breeds.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:wght@700;800;900&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+<!-- ── Navbar (sama seperti Beranda) ── -->
+<nav class="breeds-nav">
+  <a href="index.html" class="breeds-nav-logo">
+    <span>🐱</span> Cat Breed Classifier
+  </a>
+  <div class="breeds-nav-links">
+    <a href="index.html" class="bnl">🏠 Beranda</a>
+    <a href="breeds.html" class="bnl active">🔍 Kenali Si Kucing</a>
+  </div>
+  <div class="breeds-nav-auth" id="navAuth"><!-- diisi JS --></div>
+</nav>
+
+<div class="container" style="padding-top:0">
+
+  <!-- ── Main Content ── -->
+  <main class="main-content">
+
+    <!-- Login Banner -->
+    <div id="loginRequiredBanner" style="display:none;">
+      <div style="background:linear-gradient(135deg,rgba(124,111,247,.15),rgba(244,114,182,.1));
+                  border:1px solid rgba(124,111,247,.3);border-radius:14px;
+                  padding:28px;text-align:center;margin-bottom:24px;">
+        <div style="font-size:2.5rem;margin-bottom:10px">🔒</div>
+        <p style="font-size:1.1rem;font-weight:800;color:#f0f0ff;margin-bottom:8px">
+          Login diperlukan untuk menggunakan fitur ini
+        </p>
+        <p style="font-size:.9rem;color:#9a97b8;margin-bottom:20px">
+          Masuk atau buat akun untuk mulai mengidentifikasi ras kucing kamu.
+        </p>
+        <a href="login.html"    style="display:inline-block;background:linear-gradient(135deg,#7c6ff7,#5b52e0);color:#fff;padding:11px 30px;border-radius:50px;font-weight:700;text-decoration:none;margin-right:10px;font-size:.92rem;box-shadow:0 5px 18px rgba(124,111,247,.42)">Masuk Sekarang</a>
+        <a href="register.html" style="display:inline-block;background:rgba(255,255,255,.07);color:#a89ffc;padding:11px 30px;border-radius:50px;font-weight:600;text-decoration:none;border:1px solid rgba(124,111,247,.3);font-size:.92rem">Daftar Gratis</a>
+      </div>
+    </div>
+
+    <!-- Upload Area -->
+    <div class="upload-section">
+      <div class="upload-area" id="uploadArea">
+        <div class="upload-content">
+          <svg class="upload-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+          <h2>Upload Foto Kucing Kamu</h2>
+          <p>Drag &amp; drop atau klik untuk pilih gambar</p>
+          <p class="file-info">JPG, PNG, JPEG · Maksimal 10 MB</p>
+          <input type="file" id="fileInput" accept="image/*" hidden/>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden/>
+          <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+            <button class="btn-browse" id="btnBrowse">Pilih dari Galeri</button>
+            <button class="btn-camera" id="btnCamera">Ambil Foto</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="preview-section" id="previewSection" style="display:none;">
+        <div class="preview-header">
+          <h3>🖼️ Preview Gambar</h3>
+          <button class="btn-close" id="btnClear" title="Hapus">✕</button>
+        </div>
+        <img id="imagePreview" src="" alt="Preview"/>
+        <button class="btn-predict" id="btnPredict">
+          <span class="btn-text">🔍 Identifikasi Breed</span>
+          <span class="btn-loading" style="display:none;">
+            <span class="spinner"></span>&nbsp; Menganalisis...
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Results -->
+    <div class="results-section" id="resultsSection" style="display:none;">
+      <div class="result-card">
+        <div class="result-header">
+          <h2>✨ Hasil Prediksi</h2>
+          <div class="confidence-badge" id="confidenceBadge"></div>
+        </div>
+        <div class="main-result">
+          <div class="breed-name" id="breedName"></div>
+          <div class="confidence-bar">
+            <div class="confidence-fill" id="confidenceFill"></div>
+          </div>
+          <div class="confidence-text" id="confidenceText"></div>
+          <div id="lowConfidenceWarning" style="display:none;"></div>
+        </div>
+
+        <!-- Confidence & Accuracy Cards -->
+        <div id="predictionStats" class="prediction-stats"></div>
+        <div class="breed-info" id="breedInfo" style="display:none;">
+          <h3>Informasi Breed</h3>
+          <div class="info-item"><span class="info-label">📝 Deskripsi</span><span class="info-value" id="breedDescription"></span></div>
+          <div class="info-item"><span class="info-label">🌍 Asal</span><span class="info-value" id="breedOrigin"></span></div>
+          <div class="info-item"><span class="info-label">✨ Karakteristik</span><span class="info-value" id="breedCharacteristics"></span></div>
+        </div>
+        <div class="care-tips" id="careTips" style="display:none;">
+          <h3>🎯 Panduan Perawatan</h3>
+          <p class="care-intro">Confidence tinggi (&gt;80%) — panduan lengkap untuk <strong id="careBreedName"></strong>:</p>
+          <div class="care-grid">
+            <div class="care-card"><div class="care-icon">🧼</div><h4>Grooming</h4><p id="careGrooming"></p></div>
+            <div class="care-card"><div class="care-icon">🏃</div><h4>Exercise</h4><p id="careExercise"></p></div>
+            <div class="care-card"><div class="care-icon">💊</div><h4>Kesehatan</h4><p id="careHealth"></p></div>
+            <div class="care-card"><div class="care-icon">🍽️</div><h4>Diet</h4><p id="careDiet"></p></div>
+            <div class="care-card"><div class="care-icon">⭐</div><h4>Tips Khusus</h4><p id="careSpecial"></p></div>
+            <div class="care-card"><div class="care-icon">❤️</div><h4>Temperamen</h4><p id="careTemperament"></p></div>
+          </div>
+          <div class="care-footer">
+            <p>💡 Dengan perawatan tepat, kucing kamu bisa hidup bahagia selama <strong><span id="careLifespan"></span></strong>!</p>
+          </div>
+        </div>
+        <div class="top-predictions" id="topPredictions">
+          <h3>🏆 Top 3 Prediksi</h3>
+          <div class="predictions-list" id="predictionsList"></div>
+        </div>
+        <div class="model-accuracy" id="modelAccuracy">
+          <h3>📊 Akurasi Model</h3>
+          <div class="accuracy-info">
+            <div class="accuracy-item">
+              <div class="accuracy-label">Overall Accuracy</div>
+              <div class="accuracy-value">
+                <span class="accuracy-percent" id="overallAccuracy">—</span>
+                <span class="accuracy-badge"   id="accuracyBadge">Memuat...</span>
+              </div>
+            </div>
+            <div class="accuracy-details">
+              <p>Model dilatih dengan <strong id="trainingSamples">35,000</strong> gambar dan diuji pada <strong id="testSamples">7,500</strong> gambar.</p>
+              <p style="font-size:.8rem;color:#5f5c7a;margin-top:5px" id="accuracySource"></p>
+            </div>
+            <div class="accuracy-breakdown">
+              <div class="accuracy-breakdown-title">Akurasi Per Breed:</div>
+              <div class="breed-accuracy-grid" id="breedAccuracyGrid"></div>
+            </div>
+          </div>
+        </div>
+        <button class="btn-try-again" id="btnTryAgain">🔄 Coba Gambar Lain</button>
+      </div>
+    </div>
+
+    <!-- Error -->
+    <div class="error-section" id="errorSection" style="display:none;">
+      <div class="error-card">
+        <div class="error-icon" id="errorIcon">⚠️</div>
+        <h3 id="errorTitle">Oops! Ada Kesalahan</h3>
+        <p id="errorMessage"></p>
+        <button class="btn-try-again" onclick="clearSelection()">🔄 Coba Lagi</button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ── Tentang Aplikasi ── -->
+  <section class="info-section">
+    <p class="section-title">Tentang Aplikasi</p>
+    <p class="section-sub">Teknologi mutakhir untuk mengenali kucing kamu dengan presisi tinggi</p>
+    <div class="info-grid">
+      <div class="info-card"><h3>ConvNeXt-Tiny</h3><p>Arsitektur CNN modern yang powerful dan efisien untuk klasifikasi gambar dengan akurasi state-of-the-art.</p></div>
+      <div class="info-card"><h3>10 Ras Kucing</h3><p>Mengenali 10 ras kucing populer termasuk Bengal, Persian, Siamese, Maine Coon, Sphynx, dan banyak lagi.</p></div>
+      <div class="info-card"><h3>Real-time</h3><p>Hasil prediksi dalam hitungan detik, lengkap dengan panduan perawatan dan rekomendasi makanan.</p></div>
+      <div class="info-card"><h3>Info Lengkap</h3><p>Setiap ras dilengkapi info asal, temperamen, panduan grooming, kesehatan, dan diet khusus.</p></div>
+    </div>
+  </section>
+
+  <!-- ── Footer ── -->
+  <footer class="footer">
+    <p>🐾 Cat Breed Classifier · ConvNeXt-Tiny CNN Model</p>
+    <p class="footer-small">Dibuat dengan ❤️ &nbsp;·&nbsp; <a href="index.html">🏠 Beranda</a></p>
+  </footer>
+
+</div>
+<script src="particles.js"></script>
+<script src="script.js?v=8"></script>
+
+<!-- ── Modal Kamera ── -->
+<div id="cameraModal" style="
+    display:none;position:fixed;inset:0;z-index:9999;
+    background:rgba(0,0,0,.85);backdrop-filter:blur(6px);
+    align-items:center;justify-content:center;">
+  <div style="
+      background:#1a1a2e;border:1px solid rgba(255,255,255,.1);
+      border-radius:18px;padding:24px;width:min(560px,95vw);
+      box-shadow:0 20px 60px rgba(0,0,0,.6);">
+
+    <!-- Header -->
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h3 style="margin:0;font-size:1.05rem;color:#e0e0ff;font-weight:700">
+        📷 Ambil Foto Kucing
+      </h3>
+      <button id="btnCloseCamera" style="
+          background:rgba(255,255,255,.08);border:none;color:#aaa;
+          width:32px;height:32px;border-radius:50%;cursor:pointer;
+          font-size:1rem;line-height:32px;text-align:center">✕</button>
+    </div>
+
+    <!-- Video feed -->
+    <div style="position:relative;border-radius:12px;overflow:hidden;background:#000;margin-bottom:16px">
+      <video id="cameraVideo" autoplay playsinline muted
+             style="width:100%;display:block;max-height:360px;object-fit:cover"></video>
+      <!-- Overlay garis panduan -->
+      <div style="
+          position:absolute;inset:0;pointer-events:none;
+          border:2px dashed rgba(124,111,247,.5);border-radius:12px;
+          display:flex;align-items:center;justify-content:center;">
+        <div style="
+            width:180px;height:180px;border:2px solid rgba(124,111,247,.7);
+            border-radius:12px;box-shadow:0 0 0 9999px rgba(0,0,0,.25)">
+        </div>
+      </div>
+      <p style="
+          position:absolute;bottom:10px;left:0;right:0;
+          text-align:center;font-size:.78rem;color:rgba(255,255,255,.7);
+          margin:0">Arahkan kucing ke dalam kotak panduan</p>
+    </div>
+
+    <!-- Pilih kamera -->
+    <div style="margin-bottom:14px">
+      <select id="cameraSelect" style="
+          width:100%;padding:8px 12px;border-radius:8px;
+          background:#0f0f23;border:1px solid rgba(255,255,255,.15);
+          color:#e0e0ff;font-size:.88rem;cursor:pointer">
+        <option value="">Memuat daftar kamera...</option>
+      </select>
+    </div>
+
+    <!-- Tombol aksi -->
+    <div style="display:flex;gap:10px">
+      <button id="btnCapture" style="
+          flex:1;padding:13px;border:none;border-radius:10px;
+          background:linear-gradient(135deg,#7c6ff7,#5b52e0);
+          color:#fff;font-size:1rem;font-weight:700;cursor:pointer;
+          box-shadow:0 5px 18px rgba(124,111,247,.4)">
+        📸 Ambil Foto
+      </button>
+      <button id="btnSwitchCamera" style="
+          padding:13px 16px;border:1px solid rgba(255,255,255,.15);
+          border-radius:10px;background:rgba(255,255,255,.06);
+          color:#aaa;font-size:.9rem;cursor:pointer" title="Ganti kamera">
+        🔄
+      </button>
+    </div>
+
+    <!-- Canvas tersembunyi untuk capture -->
+    <canvas id="cameraCanvas" style="display:none"></canvas>
+  </div>
+</div>
+
+</body>
+</html>

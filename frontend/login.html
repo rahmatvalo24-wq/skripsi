@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Masuk — Cat Breed Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="auth.css" />
+</head>
+<body>
+
+  <div class="brand">
+    <span class="brand-icon">🐱</span>
+    <h1>Cat Breed Classifier</h1>
+    <p>Identifikasi ras kucing dengan AI ConvNeXt-Tiny</p>
+  </div>
+
+  <div class="auth-card">
+    <h2>Selamat Datang 👋</h2>
+    <p class="subtitle">Belum punya akun? <a href="register.html">Daftar sekarang</a></p>
+
+    <div class="alert" id="alert"></div>
+
+    <form id="loginForm" novalidate autocomplete="off">
+
+      <div class="form-group">
+        <label for="username">Username <span class="req">*</span></label>
+        <input type="text" id="username" name="username"
+               placeholder="Masukkan username" autocomplete="username" />
+        <div class="field-err" id="err-username"></div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Password <span class="req">*</span></label>
+        <div class="pw-wrap">
+          <input type="password" id="password" name="password"
+                 placeholder="Masukkan password" autocomplete="current-password" />
+          <button type="button" class="pw-toggle" onclick="togglePw('password',this)" title="Lihat password">👁️</button>
+        </div>
+        <div class="field-err" id="err-password"></div>
+      </div>
+
+      <button type="submit" class="btn-submit" id="btnLogin">
+        <span class="btn-label">Masuk</span>
+        <span class="btn-spinner" id="spinner"></span>
+      </button>
+
+    </form>
+  </div>
+
+  <div class="back-home"><a href="index.html">← Kembali ke halaman utama</a></div>
+
+  <script src="particles.js"></script>
+  <script>
+    const API = 'https://cat-breed-classifier-api.onrender.com';
+
+    function togglePw(id, btn) {
+      const inp = document.getElementById(id);
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      btn.textContent = show ? '🙈' : '👁️';
+    }
+
+    function showAlert(msg, type = 'error') {
+      const el = document.getElementById('alert');
+      el.textContent = msg;
+      el.className   = 'alert ' + type;
+      el.style.display = 'block';
+    }
+
+    function setErr(id, msg) {
+      const inp = document.getElementById(id);
+      const err = document.getElementById('err-' + id);
+      if (!inp || !err) return;
+      inp.classList.toggle('error', !!msg);
+      err.textContent   = msg || '';
+      err.style.display = msg ? 'block' : 'none';
+    }
+
+    function clearAll() {
+      ['username','password'].forEach(f => setErr(f, ''));
+      const al = document.getElementById('alert');
+      al.style.display = 'none';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAll();
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      let ok = true;
+      if (!username) { setErr('username', 'Username wajib diisi.'); ok = false; }
+      if (!password) { setErr('password', 'Password wajib diisi.'); ok = false; }
+      if (!ok) return;
+
+      const btn     = document.getElementById('btnLogin');
+      const label   = btn.querySelector('.btn-label');
+      const spinner = document.getElementById('spinner');
+      btn.disabled = true;
+      label.style.display   = 'none';
+      spinner.style.display = 'inline-block';
+
+      let isSuccess = false;
+
+      try {
+        const res  = await fetch(API + '/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password }),
+        });
+        const data = await res.json();
+
+        if (data.success) {
+          isSuccess = true;
+          localStorage.setItem('auth_token', data.token);
+          localStorage.setItem('auth_user',  JSON.stringify(data.user));
+          showAlert(data.message + ' Mengalihkan...', 'success');
+          // Admin langsung ke dashboard admin, user ke halaman utama
+          const dest = (data.user && data.user.role === 'admin') ? 'admin.html' : 'index.html';
+          setTimeout(() => window.location.replace(dest), 1200);
+        } else {
+          showAlert(data.error || 'Username atau password salah.');
+        }
+      } catch {
+        showAlert('Tidak dapat terhubung ke server. Pastikan backend berjalan.');
+      } finally {
+        if (!isSuccess) {
+          btn.disabled          = false;
+          label.style.display   = 'inline';
+          spinner.style.display = 'none';
+        } else {
+          label.style.display   = 'none';
+          spinner.style.display = 'none';
+        }
+      }
+    });
+
+    /* Auto-redirect jika sudah login */
+    (async () => {
+      const token = localStorage.getItem('auth_token');
+      if (!token) return;
+      try {
+        const r = await fetch(API + '/auth/me', { headers: { 'X-Auth-Token': token } });
+        if (r.ok) {
+          const d = await r.json();
+          const dest = (d.user && d.user.role === 'admin') ? 'admin.html' : 'index.html';
+          window.location.replace(dest);
+        }
+      } catch {
+        // token dari localStorage saja
+        try {
+          const u = JSON.parse(localStorage.getItem('auth_user') || '{}');
+          const dest = u.role === 'admin' ? 'admin.html' : 'index.html';
+          window.location.replace(dest);
+        } catch {}
+      }
+    })();
+  </script>
+
+</body>
+</html>

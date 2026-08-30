@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Diagram UML — Cat Breed Classifier</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    :root{--bg:#f8f9fc;--card:#fff;--border:#d1d5db;--primary:#1d4ed8;--dark:#111827;--muted:#6b7280;}
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+    body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--dark);}
+    .topbar{background:var(--primary);color:#fff;padding:18px 32px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;box-shadow:0 2px 10px rgba(29,78,216,.35);}
+    .topbar h1{font-size:1.25rem;font-weight:700;}
+    .topbar p{font-size:.8rem;opacity:.8;margin-top:2px;}
+    .back-btn{padding:7px 16px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.4);color:#fff;border-radius:8px;text-decoration:none;font-size:.82rem;font-weight:600;transition:background .2s;}
+    .back-btn:hover{background:rgba(255,255,255,.28);}
+    .tabbar{background:#fff;border-bottom:2px solid var(--border);display:flex;padding:0 32px;overflow-x:auto;}
+    .tab-btn{padding:13px 22px;font-family:inherit;font-size:.86rem;font-weight:600;color:var(--muted);background:none;border:none;border-bottom:3px solid transparent;cursor:pointer;white-space:nowrap;transition:all .2s;margin-bottom:-2px;}
+    .tab-btn:hover{color:var(--primary);}
+    .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary);}
+    .content{max-width:1100px;margin:0 auto;padding:28px 20px 60px;}
+    .panel{display:none;}
+    .panel.active{display:block;animation:fi .25s ease;}
+    @keyframes fi{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    .section-title{font-size:1.15rem;font-weight:700;margin-bottom:4px;}
+    .section-desc{font-size:.85rem;color:var(--muted);line-height:1.6;margin-bottom:20px;}
+    .dia-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:28px 16px;overflow-x:auto;box-shadow:0 1px 6px rgba(0,0,0,.06);margin-bottom:20px;text-align:center;}
+    .dia-card svg{max-width:100%;height:auto;}
+    .info-box{background:#eff6ff;border:1.5px solid #bfdbfe;border-left:4px solid var(--primary);border-radius:0 10px 10px 0;padding:14px 18px;margin-bottom:16px;}
+    .info-box h4{font-size:.86rem;font-weight:700;color:var(--primary);margin-bottom:7px;}
+    .info-box ul{padding-left:18px;}
+    .info-box li{font-size:.82rem;color:#1e40af;line-height:1.8;}
+    .actor-table{width:100%;border-collapse:collapse;font-size:.83rem;margin-bottom:18px;}
+    .actor-table th{background:#f1f5f9;text-align:left;padding:7px 12px;font-weight:600;border:1px solid var(--border);}
+    .actor-table td{padding:7px 12px;border:1px solid var(--border);line-height:1.6;}
+    .actor-table tr:nth-child(even) td{background:#f8faff;}
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div>
+    <h1>Diagram UML — Sistem Deteksi Ras Kucing</h1>
+    <p>Berbasis Convolutional Neural Network (ConvNeXt-Tiny)</p>
+  </div>
+  <a href="index.html" class="back-btn">← Kembali</a>
+</header>
+
+<nav class="tabbar">
+  <button class="tab-btn active" onclick="show('uc',this)">Use Case Diagram</button>
+  <button class="tab-btn"        onclick="show('seq',this)">Sequence Diagram</button>
+  <button class="tab-btn"        onclick="show('act',this)">Activity Diagram</button>
+</nav>
+
+<div class="content">
+
+<!-- ═══════════════════════════
+     USE CASE DIAGRAM (SVG)
+═══════════════════════════ -->
+<div id="uc" class="panel active">
+  <p class="section-title">Use Case Diagram</p>
+  <p class="section-desc">
+    Menggambarkan interaksi antara satu aktor (Pengguna) dengan seluruh fungsionalitas
+    sistem. Sistem tidak dijadikan aktor karena semua proses teknis bersifat internal.
+  </p>
+
+  <table class="actor-table">
+    <thead><tr><th>Aktor</th><th>Deskripsi</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Pengguna</strong></td><td>Satu-satunya aktor eksternal yang berinteraksi dengan sistem melalui antarmuka web. Proses internal sistem (preprocessing, inferensi model) bukan aktor.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="dia-card">
+    <!-- SVG Use Case Diagram — style klasik UML -->
+    <svg viewBox="0 0 860 620" xmlns="http://www.w3.org/2000/svg"
+         font-family="Inter,Arial,sans-serif" font-size="12">
+
+      <!-- System boundary -->
+      <rect x="120" y="30" width="700" height="560" rx="4"
+            fill="#fafafa" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="470" y="22" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d4ed8">
+        SISTEM DETEKSI RAS KUCING MENGGUNAKAN CONVOLUTIONAL NEURAL NETWORK
+      </text>
+
+      <!-- Group labels -->
+      <rect x="135" y="50" width="190" height="155" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="230" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1d4ed8">Autentikasi</text>
+
+      <rect x="335" y="50" width="200" height="155" rx="6" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="435" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#15803d">Pengelolaan Gambar</text>
+
+      <rect x="555" y="50" width="250" height="155" rx="6" fill="#fdf4ff" stroke="#9333ea" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="680" y="66" text-anchor="middle" font-size="10.5" font-weight="600" fill="#7e22ce">Informasi Sistem</text>
+
+      <rect x="135" y="225" width="670" height="345" rx="6" fill="#fefce8" stroke="#ca8a04" stroke-width="1.2" stroke-dasharray="5,3"/>
+      <text x="470" y="242" text-anchor="middle" font-size="10.5" font-weight="600" fill="#92400e">Klasifikasi Ras Kucing</text>
+
+      <!-- ══ ACTOR: Pengguna (stick figure kiri) ══ -->
+      <g id="actor">
+        <!-- head -->
+        <circle cx="48" cy="300" r="14" fill="none" stroke="#111" stroke-width="1.8"/>
+        <!-- body -->
+        <line x1="48" y1="314" x2="48" y2="360" stroke="#111" stroke-width="1.8"/>
+        <!-- arms -->
+        <line x1="20" y1="335" x2="76" y2="335" stroke="#111" stroke-width="1.8"/>
+        <!-- legs -->
+        <line x1="48" y1="360" x2="22" y2="390" stroke="#111" stroke-width="1.8"/>
+        <line x1="48" y1="360" x2="74" y2="390" stroke="#111" stroke-width="1.8"/>
+        <text x="48" y="407" text-anchor="middle" font-size="12" font-weight="600">Pengguna</text>
+      </g>
+
+      <!-- ══ USE CASES: Autentikasi ══ -->
+      <!-- UC1: Mendaftar Akun -->
+      <ellipse cx="230" cy="100" rx="70" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="230" y="104" text-anchor="middle" font-size="11">Mendaftar Akun</text>
+
+      <!-- UC2: Masuk ke Sistem -->
+      <ellipse cx="230" cy="155" rx="70" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="230" y="159" text-anchor="middle" font-size="11">Masuk ke Sistem</text>
+
+      <!-- UC3: Keluar dari Sistem -->
+      <ellipse cx="230" cy="210" rx="70" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="230" y="214" text-anchor="middle" font-size="11">Keluar dari Sistem</text>
+
+      <!-- ══ USE CASES: Pengelolaan Gambar ══ -->
+      <!-- UC4: Mengunggah Gambar -->
+      <ellipse cx="435" cy="100" rx="78" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="435" y="104" text-anchor="middle" font-size="11">Mengunggah Gambar</text>
+
+      <!-- UC5: Validasi Format & Ukuran -->
+      <ellipse cx="435" cy="155" rx="78" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="435" y="151" text-anchor="middle" font-size="11">Memvalidasi Format</text>
+      <text x="435" y="164" text-anchor="middle" font-size="11">dan Ukuran File</text>
+
+      <!-- UC6: Pesan Error -->
+      <ellipse cx="435" cy="210" rx="78" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="435" y="214" text-anchor="middle" font-size="11">Menampilkan Pesan Error</text>
+
+      <!-- ══ USE CASES: Informasi Sistem ══ -->
+      <!-- UC13: Akurasi Model -->
+      <ellipse cx="680" cy="110" rx="82" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="680" y="114" text-anchor="middle" font-size="11">Melihat Akurasi Model</text>
+
+      <!-- UC14: Daftar Ras -->
+      <ellipse cx="680" cy="170" rx="82" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="680" y="174" text-anchor="middle" font-size="11">Melihat Daftar Ras</text>
+
+      <!-- ══ USE CASES: Klasifikasi ══ -->
+      <!-- UC8: Identifikasi Ras -->
+      <ellipse cx="300" cy="330" rx="90" ry="26" fill="white" stroke="#111" stroke-width="2"/>
+      <text x="300" y="326" text-anchor="middle" font-size="11" font-weight="600">Mengidentifikasi</text>
+      <text x="300" y="340" text-anchor="middle" font-size="11" font-weight="600">Ras Kucing</text>
+
+      <!-- UC9: Confidence Score -->
+      <ellipse cx="530" cy="295" rx="85" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="530" y="291" text-anchor="middle" font-size="11">Menampilkan</text>
+      <text x="530" y="304" text-anchor="middle" font-size="11">Confidence Score</text>
+
+      <!-- UC10: Top 3 Prediksi -->
+      <ellipse cx="530" cy="355" rx="85" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="530" y="351" text-anchor="middle" font-size="11">Menampilkan</text>
+      <text x="530" y="364" text-anchor="middle" font-size="11">Top 3 Prediksi</text>
+
+      <!-- UC11: Informasi Breed -->
+      <ellipse cx="530" cy="415" rx="85" ry="22" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="530" y="411" text-anchor="middle" font-size="11">Menampilkan</text>
+      <text x="530" y="424" text-anchor="middle" font-size="11">Informasi Breed</text>
+
+      <!-- UC12: Panduan Perawatan -->
+      <ellipse cx="300" cy="490" rx="90" ry="26" fill="white" stroke="#111" stroke-width="1.5"/>
+      <text x="300" y="486" text-anchor="middle" font-size="11">Menampilkan Panduan</text>
+      <text x="300" y="500" text-anchor="middle" font-size="11">Perawatan Kucing</text>
+
+      <!-- ══ ASOSIASI: Pengguna → Use Cases ══ -->
+      <line x1="62" y1="280" x2="160" y2="110" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="295" x2="160" y2="160" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="310" x2="160" y2="213" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="295" x2="357" y2="108" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="295" x2="598" y2="118" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="310" x2="598" y2="178" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="330" x2="210" y2="330" stroke="#111" stroke-width="1.3"/>
+      <line x1="62" y1="360" x2="210" y2="487" stroke="#111" stroke-width="1.3"/>
+
+      <!-- ══ RELASI include / extend ══ -->
+      <!-- UC4 include UC5 -->
+      <line x1="435" y1="122" x2="435" y2="133" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="450" y="131" font-size="9.5" fill="#555" font-style="italic">«include»</text>
+
+      <!-- UC5 extend UC6 -->
+      <line x1="435" y1="177" x2="435" y2="188" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="450" y="186" font-size="9.5" fill="#555" font-style="italic">«extend»</text>
+
+      <!-- UC8 include UC9 -->
+      <line x1="390" y1="320" x2="445" y2="303" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="400" y="306" font-size="9.5" fill="#555" font-style="italic">«include»</text>
+
+      <!-- UC8 include UC10 -->
+      <line x1="390" y1="338" x2="445" y2="355" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="396" y="353" font-size="9.5" fill="#555" font-style="italic">«include»</text>
+
+      <!-- UC8 include UC11 -->
+      <line x1="370" y1="353" x2="445" y2="410" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="382" y="393" font-size="9.5" fill="#555" font-style="italic">«include»</text>
+
+      <!-- UC12 extend UC8 -->
+      <line x1="300" y1="464" x2="300" y2="356" stroke="#555" stroke-width="1.2" stroke-dasharray="6,3" marker-end="url(#arr)"/>
+      <text x="306" y="420" font-size="9.5" fill="#555" font-style="italic">«extend»</text>
+
+      <!-- Arrow marker -->
+      <defs>
+        <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L8,3 z" fill="#555"/>
+        </marker>
+      </defs>
+    </svg>
+  </div>
+
+  <div class="info-box">
+    <h4>Keterangan Relasi</h4>
+    <ul>
+      <li><strong>Satu Aktor (Pengguna)</strong> — Sistem tidak dijadikan aktor karena proses teknis internal (inferensi model, preprocessing) bukan entitas eksternal.</li>
+      <li><strong>«include»</strong> — Use case yang selalu dieksekusi sebagai bagian wajib dari use case pemanggil.</li>
+      <li><strong>«extend»</strong> — Use case yang dieksekusi secara kondisional. Panduan Perawatan muncul jika confidence &gt; 80%; Pesan Error muncul jika validasi gagal.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     SEQUENCE DIAGRAM (Mermaid)
+═══════════════════════════ -->
+<div id="seq" class="panel">
+  <p class="section-title">Sequence Diagram</p>
+  <p class="section-desc">
+    Menggambarkan urutan interaksi antar objek berdasarkan waktu menggunakan notasi UML
+    standar: lifeline, pesan sinkron, pesan balasan, dan combined fragment.
+  </p>
+  <div class="dia-card">
+    <div id="mseq" style="min-height:300px"></div>
+  </div>
+  <div class="info-box">
+    <h4>Keterangan Notasi</h4>
+    <ul>
+      <li><strong>Lifeline</strong> — Garis vertikal merepresentasikan objek/komponen selama skenario.</li>
+      <li><strong>Panah solid (→)</strong> — Pesan sinkron; pengirim menunggu respons.</li>
+      <li><strong>Panah putus (--→)</strong> — Pesan balasan (return message).</li>
+      <li><strong>rect / alt</strong> — Combined fragment untuk fase dan kondisi.</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ═══════════════════════════
+     ACTIVITY DIAGRAM (Mermaid)
+═══════════════════════════ -->
+<div id="act" class="panel">
+  <p class="section-title">Activity Diagram</p>
+  <p class="section-desc">
+    Menggambarkan alur aktivitas sistem menggunakan notasi UML:
+    initial node, action node, decision node, dan final node.
+  </p>
+  <div class="dia-card">
+    <div id="mact" style="min-height:300px"></div>
+  </div>
+  <div class="info-box">
+    <h4>Keterangan Notasi</h4>
+    <ul>
+      <li><strong>Lingkaran hitam (●)</strong> — Initial node: titik awal aktivitas.</li>
+      <li><strong>Lingkaran berlapis (◉)</strong> — Final node: titik akhir aktivitas.</li>
+      <li><strong>Persegi panjang</strong> — Action node: satu langkah aktivitas.</li>
+      <li><strong>Belah ketupat</strong> — Decision node: percabangan kondisi.</li>
+    </ul>
+  </div>
+</div>
+
+</div><!-- .content -->
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+<script>
+mermaid.initialize({startOnLoad:false,theme:'base',securityLevel:'loose',
+  fontFamily:'Inter,sans-serif',fontSize:13,
+  sequence:{actorMargin:60,messageMargin:30,mirrorActors:false,useMaxWidth:true},
+  flowchart:{curve:'linear',padding:14,htmlLabels:false}
+});
+
+const SEQ = `%%{init:{"theme":"base","themeVariables":{"primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#374151","activationBorderColor":"#2563eb","activationBkgColor":"#eff6ff","noteBkgColor":"#fefce8","noteTextColor":"#92400e","background":"#ffffff"}}}%%
+sequenceDiagram
+  actor Pengguna
+  participant Browser as Browser
+  participant API as Flask API
+  participant Model as ConvNeXt-Tiny
+  participant DB as SQLite DB
+  rect rgb(235,245,255)
+    Note over Pengguna,DB: Fase 1 - Autentikasi
+    Pengguna ->> Browser : Membuka halaman Login
+    Browser  ->> API     : POST /auth/login
+    API      ->> DB      : Query data pengguna
+    DB       -->> API    : Data pengguna dan hash
+    API      ->> API     : Verifikasi password
+    API      -->> Browser: Respons token sesi
+    Browser  -->> Pengguna: Redirect halaman utama
+  end
+  rect rgb(236,253,245)
+    Note over Pengguna,DB: Fase 2 - Unggah Gambar
+    Pengguna ->> Browser : Memilih file gambar
+    Browser  ->> Browser : Validasi format dan ukuran
+    alt File tidak valid
+      Browser -->> Pengguna: Tampilkan pesan error
+    else File valid
+      Browser -->> Pengguna: Tampilkan preview gambar
+    end
+  end
+  rect rgb(254,252,232)
+    Note over Pengguna,DB: Fase 3 - Klasifikasi
+    Pengguna ->> Browser : Klik Identifikasi Breed
+    Browser  ->> API     : POST /predict dengan token
+    API      ->> API     : Verifikasi token
+    API      ->> API     : Preprocessing gambar
+    API      ->> Model   : Forward pass tensor
+    Model    ->> Model   : Ekstraksi fitur dan FC layer
+    Model    -->> API    : Logits 10 kelas
+    API      ->> API     : Softmax dan ambil Top-5
+    API      -->> Browser: prediction confidence top3
+  end
+  rect rgb(250,245,255)
+    Note over Pengguna,DB: Fase 4 - Menampilkan Hasil
+    Browser  ->> Browser : Render hasil prediksi
+    Browser  ->> API     : GET /accuracy
+    API      -->> Browser: Akurasi model per breed
+    alt Confidence lebih dari 80 persen
+      Browser ->> Browser: Tampilkan panduan perawatan
+    end
+    Browser  -->> Pengguna: Halaman hasil lengkap
+  end`;
+
+const ACT = `%%{init:{"theme":"base","themeVariables":{"primaryColor":"#dbeafe","primaryTextColor":"#1e3a8a","primaryBorderColor":"#2563eb","lineColor":"#374151","edgeLabelBackground":"#f8faff","background":"#ffffff","fontSize":"13px"}}}%%
+flowchart TD
+  S(( )):::inode --> A0["Mengakses Aplikasi"]
+  A0 --> B0["Memeriksa Status Login"]
+  B0 --> DL{Cek Login}
+  DL --Belum Login--> BX["Arahkan ke Halaman Login"]
+  BX -.-> A0
+  DL --Sudah Login--> B1["Menampilkan Halaman Utama"]
+  B1 --> A1["Memilih File Gambar"]
+  A1 --> DF{Cek File}
+  DF --Tidak Valid--> B2["Tampilkan Pesan Error"]
+  B2 --> A1
+  DF --Valid--> B3["Menampilkan Preview Gambar"]
+  B3 --> A2["Mengklik Identifikasi Breed"]
+  A2 --> B4["Mengirim POST /predict"]
+  B4 --> DT{Cek Token}
+  DT --Tidak Valid--> B5["Kembalikan Error 401"]
+  B5 --> BX
+  DT --Valid--> B6["Preprocessing Gambar"]
+  B6 --> B7["Inferensi ConvNeXt-Tiny"]
+  B7 --> B8["Hitung Softmax dan Top-5"]
+  B8 --> DC1{Confidence Tinggi}
+  DC1 --Lebih 80 persen--> B9["Tampilkan Panduan Perawatan"]
+  DC1 --Lainnya--> DC2{Confidence Rendah}
+  B9 --> DC2
+  DC2 --Kurang 40 persen--> B10["Tampilkan Peringatan"]
+  DC2 --Lainnya--> B11["Tampilkan Hasil dan Akurasi"]
+  B10 --> B11
+  B11 --> A3["Menerima Hasil Prediksi"]
+  A3 --> DU{Ulangi}
+  DU --Ya--> B12["Reset ke Upload"]
+  B12 --> A1
+  DU --Tidak--> E(( )):::fnode
+  classDef inode fill:#1e293b,stroke:#1e293b,color:#1e293b
+  classDef fnode fill:#1e293b,stroke:#94a3b8,stroke-width:5px,color:#1e293b
+  classDef dec   fill:#fef9c3,stroke:#b45309,color:#78350f
+  class DL,DF,DT,DC1,DC2,DU dec`;
+
+let rendered = {seq:false, act:false};
+
+async function renderMermaid(id, code) {
+  try {
+    const {svg} = await mermaid.render('m_'+id, code);
+    document.getElementById(id).innerHTML = svg;
+  } catch(e) {
+    document.getElementById(id).innerHTML =
+      '<p style="color:red;padding:20px">Render error: '+e.message+'</p>';
+  }
+}
+
+function show(name, btn) {
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(name).classList.add('active');
+  btn.classList.add('active');
+  if (name==='seq' && !rendered.seq) { rendered.seq=true; renderMermaid('mseq',SEQ); }
+  if (name==='act' && !rendered.act) { rendered.act=true; renderMermaid('mact',ACT); }
+}
+</script>
+</body>
+</html>

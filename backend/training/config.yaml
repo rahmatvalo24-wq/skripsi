@@ -1,0 +1,60 @@
+# ================================================================
+#  Config Training ConvNeXt-Tiny — Klasifikasi Ras Kucing
+#  Sesuai rekomendasi skripsi
+# ================================================================
+
+# ── Dataset ─────────────────────────────────────────────────────
+dataset:
+  dir:         "backend/dataset"   # folder dataset utama
+  img_size:    224
+  num_workers: 0                   # 0 = aman di Windows; naikkan ke 2-4 di Linux
+
+  # Split stratified per-breed
+  train_ratio: 0.70                # 70%
+  val_ratio:   0.15                # 15%
+  # test_ratio = 0.15 (sisa otomatis)
+
+  seed: 42
+
+# ── Model ────────────────────────────────────────────────────────
+model:
+  name:        "ConvNeXt-Tiny"
+  pretrained:  true
+  num_classes: 10
+  dropout:     0.3
+
+# ── Training ─────────────────────────────────────────────────────
+training:
+  epochs:      30                  # cukup untuk pretrained model
+
+  # Batch size — aman untuk RTX 3050 4GB dengan AMP
+  batch_size:  8
+
+  # Optimizer — AdamW
+  optimizer:   "adamw"
+  lr:          0.0001              # 1e-4
+  weight_decay: 0.01
+
+  # Scheduler — Warmup 3 epoch + Cosine Annealing
+  warmup_epochs: 3
+  min_lr:        0.000001          # 1e-6
+
+  # Regularisasi
+  label_smoothing: 0.1
+  mixup_alpha:     0.2
+  grad_clip:       1.0
+
+  # AMP — Automatic Mixed Precision (hemat VRAM ~35%)
+  use_amp: true
+
+  # Early Stopping
+  early_stop_patience: 5
+
+  # Resume dari checkpoint terakhir
+  resume: false
+
+# ── Output ───────────────────────────────────────────────────────
+output:
+  checkpoint_dir: "backend/training/checkpoints"
+  log_dir:        "backend/training/logs"
+  plot_dir:       "backend/training/plots"
