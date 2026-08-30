@@ -49,7 +49,6 @@ with app.app_context():
 
 # ── Model config ──────────────────────────────────────────────────────────────
 ONNX_PATH = Path(__file__).parent / "training" / "checkpoints" / "best_model.onnx"
-WEIGHTS_DIR = Path(__file__).parent / "training" / "checkpoints" / "weights"
 CKPT_PATH = Path(__file__).parent / "training" / "checkpoints" / "best_model.pth"
 
 CLASS_NAMES = [
@@ -90,24 +89,34 @@ def softmax(x: np.ndarray) -> np.ndarray:
 
 # ── Load ONNX session ─────────────────────────────────────────────────────────
 def _load_session():
-    if ONNX_PATH.exists():
-        print(f"[API] Loading ONNX model: {ONNX_PATH}")
-        sess_opts = ort.SessionOptions()
-        # Kalau ada folder weights (split external data), beritahu ORT
-        if WEIGHTS_DIR.exists():
-            sess_opts.add_session_config_entry(
-                "session.load_model_format", "ONNX"
-            )
+    if not ONNX_PATH.exists():
+        print("[API] ⚠  best_model.onnx not found — model tidak tersedia")
+        return None, CLASS_NAMES, False
+
+    # Validasi ukuran file — LFS pointer hanya ~134 bytes, bukan model asli
+    file_size = ONNX_PATH.stat().st_size
+    if file_size < 1024 * 1024:  # < 1 MB = pasti bukan model asli
+        print(f"[API] ⚠  best_model.onnx terlalu kecil ({file_size} bytes) — kemungkinan LFS pointer")
+        return None, CLASS_NAMES, False
+
+    try:
+        print(f"[API] Loading ONNX model: {ONNX_PATH} ({file_size // (1024*1024)} MB)")
         sess = ort.InferenceSession(
             str(ONNX_PATH),
-            sess_options=sess_opts,
             providers=["CPUExecutionProvider"],
         )
         print("[API] ✓ ONNX model loaded")
         return sess, CLASS_NAMES, True
-    else:
-        print("[API] ⚠  best_model.onnx not found — model tidak tersedia")
+    except Exception as e:
+        print(f"[API] ✗ Gagal load ONNX model: {e}")
         return None, CLASS_NAMES, False
+
+
+try:
+    ort_session, CLASS_NAMES_LOADED, MODEL_IS_TRAINED = _load_session()
+except Exception as e:
+    print(f"[API] ✗ Fatal error saat load model: {e}")
+    ort_session, CLASS_NAMES_LOADED, MODEL_IS_TRAINED = None, CLASS_NAMES, False
 
 
 ort_session, CLASS_NAMES_LOADED, MODEL_IS_TRAINED = _load_session()
