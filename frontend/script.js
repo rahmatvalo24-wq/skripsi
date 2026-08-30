@@ -1,8 +1,8 @@
 'use strict';
 
 // ── Config ────────────────────────────────────────────────────────────────────
-// URL backend Render
-const API_URL = 'https://cat-breed-classifier-api.onrender.com';
+// URL backend Railway
+const API_URL = 'https://skripsi-production-2b6a.up.railway.app';
 
 // ── Auth helpers ──────────────────────────────────────────────────────────────
 function getToken()   { return localStorage.getItem('auth_token'); }

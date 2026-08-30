@@ -1,7 +1,7 @@
 /* breeds.js — Katalog Ras Kucing */
 'use strict';
 
-const API = 'https://cat-breed-classifier-api.onrender.com';
+const API = 'https://skripsi-production-2b6a.up.railway.app';
 
 function getUser()    { try { return JSON.parse(localStorage.getItem('auth_user')); } catch { return null; } }
 function getToken()   { return localStorage.getItem('auth_token'); }
